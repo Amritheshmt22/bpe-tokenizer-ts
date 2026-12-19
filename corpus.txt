@@ -1,0 +1,40 @@
+A tokenizer is the first program that sees your text. Before a model can learn
+anything, the text has to become numbers, and the tokenizer decides what those
+numbers mean. Get it wrong and the model learns from a distorted view of the
+world; get it right and the model sees the same pieces every time.
+
+The oldest approach is to split on spaces. It is easy to explain and easy to
+break: punctuation sticks to words, contractions become one token, and any
+language that does not put spaces between words becomes unrepresentable. The
+next idea is a character vocabulary, which handles every language and makes the
+sequences very long. Byte pair encoding sits between the two, and that is why it
+won.
+
+The algorithm is a loop. Start with a vocabulary of single bytes. Count every
+adjacent pair of symbols in the training text. Take the most frequent pair,
+give it a new symbol, and replace every occurrence of that pair with the new
+symbol. Repeat until the vocabulary reaches the size you want. The result is a
+list of merges, learned in order, that can be replayed on any new text.
+
+Byte pair encoding is compression turned into a vocabulary. Frequent words
+become one token, rare words become a few tokens, and a word the tokenizer has
+never seen still encodes, because every word is made of bytes it already knows.
+There is no unknown token, and no character the model cannot represent.
+
+The subtlety is where merges are allowed to happen. If merges can cross any
+boundary, the vocabulary fills with phrase fragments and generalises badly, so
+real tokenizers split the text into chunks first and merge only inside a chunk.
+A chunk is roughly a word with its leading space, a run of digits, or a run of
+punctuation. That one decision explains most of the strange behaviour people
+notice in production tokenizers, such as why a number splits into odd pieces.
+
+Training is only half of it. Encoding new text replays the learned merges in
+the order they were learned, not in the order they appear in the merge list,
+because a later merge may apply to the output of an earlier one. Decoding is the
+easy direction: concatenate the token strings, turn the bytes back into text,
+and check that what came out is what went in.
+
+Every tokenizer should be tested on the text nobody thinks about: emoji, text in
+scripts that do not use spaces, tabs, trailing whitespace, and the empty string.
+Those are the cases where a byte level design earns its keep and where a naive
+one silently loses information.
