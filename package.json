@@ -1,0 +1,17 @@
+{
+  "name": "bpe-tokenizer-ts",
+  "version": "1.0.0",
+  "description": "A byte-level BPE tokenizer written from scratch: train, encode, decode, save and load.",
+  "type": "module",
+  "main": "dist/src/bpe.js",
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "demo": "npm run build && node dist/src/cli.js train --input corpus.txt --vocab 512 --out model.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  },
+  "license": "MIT"
+}
